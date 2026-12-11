@@ -5,7 +5,7 @@ struct UsageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Zużycie Claude").font(.headline)
+            Text("Claude usage").font(.headline)
 
             if service.windows.isEmpty && service.errorMessage == nil {
                 ProgressView().frame(maxWidth: .infinity)
@@ -22,12 +22,12 @@ struct UsageView: View {
             Divider()
             HStack {
                 if let updated = service.lastUpdated {
-                    Text("Aktualizacja: \(updated.formatted(date: .omitted, time: .shortened))")
+                    Text("Updated: \(updated.formatted(date: .omitted, time: .shortened))")
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Odśwież") { Task { await service.refresh() } }
-                Button("Zakończ") { NSApplication.shared.terminate(nil) }
+                Button("Refresh") { Task { await service.refresh() } }
+                Button("Quit") { NSApplication.shared.terminate(nil) }
             }
         }
         .padding(14)
@@ -55,7 +55,7 @@ private struct WindowRow: View {
             }
             ProgressView(value: min(max(window.utilization, 0), 100), total: 100).tint(color)
             if let reset = window.resetsAt {
-                Text("Reset: \(reset.formatted(.relative(presentation: .named)))")
+                Text("Resets \(reset.formatted(.relative(presentation: .named)))")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

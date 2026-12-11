@@ -8,14 +8,14 @@ enum KeychainError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .notFound: return "Brak danych logowania Claude Code w Keychain. Zaloguj się w Claude Code."
-        case .denied: return "Brak dostępu do Keychain. Zezwól aplikacji na odczyt wpisu."
-        case .malformed: return "Nieoczekiwany format danych logowania."
+        case .notFound: return "No Claude Code credentials found in Keychain. Log in to Claude Code first."
+        case .denied: return "Keychain access denied. Allow the app to read the item."
+        case .malformed: return "Unexpected credentials format."
         }
     }
 }
 
-/// Odczytuje token OAuth zapisany przez Claude Code w Keychain systemu macOS.
+/// Reads the OAuth token stored by Claude Code in the macOS Keychain.
 enum Keychain {
     private static let service = "Claude Code-credentials"
 

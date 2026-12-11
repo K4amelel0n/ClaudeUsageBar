@@ -18,10 +18,10 @@ final class UsageService: ObservableObject {
     private let refreshInterval: TimeInterval = 120
 
     nonisolated private static let titles: [String: String] = [
-        "five_hour": "Sesja (5 h)",
-        "seven_day": "Tydzień (7 dni)",
-        "seven_day_opus": "Tydzień – Opus",
-        "seven_day_sonnet": "Tydzień – Sonnet",
+        "five_hour": "Session (5 h)",
+        "seven_day": "Week (7 days)",
+        "seven_day_opus": "Week – Opus",
+        "seven_day_sonnet": "Week – Sonnet",
     ]
     nonisolated private static let order = ["five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet"]
 
@@ -44,7 +44,7 @@ final class UsageService: ObservableObject {
 
     func refresh() async {
         do {
-            // Token czytany przy każdym odświeżeniu, więc zmiana konta jest widoczna od razu.
+            // The token is read on every refresh, so an account switch is picked up immediately.
             let token = try Keychain.readAccessToken()
             var request = URLRequest(url: URL(string: "https://api.anthropic.com/api/oauth/usage")!)
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
@@ -66,7 +66,7 @@ final class UsageService: ObservableObject {
         }
     }
 
-    /// Tolerancyjne parsowanie: każdy klucz z obiektem zawierającym `utilization` jest oknem limitu.
+    /// Lenient parsing: every key whose object contains `utilization` is treated as a limit window.
     nonisolated static func parse(_ data: Data) throws -> [UsageWindow] {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw ServiceError.unexpectedFormat
@@ -102,10 +102,10 @@ enum ServiceError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .expired: return "Token wygasł. Uruchom Claude Code, aby go odświeżyć."
-        case .rateLimited: return "Zbyt wiele żądań (429). Spróbuję ponownie później."
-        case .unexpectedFormat: return "Nieoczekiwany format odpowiedzi API."
-        case .http(let code): return "Błąd HTTP \(code)."
+        case .expired: return "Token expired. Run Claude Code to refresh it."
+        case .rateLimited: return "Too many requests (429). Will retry later."
+        case .unexpectedFormat: return "Unexpected API response format."
+        case .http(let code): return "HTTP error \(code)."
         }
     }
 }

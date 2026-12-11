@@ -1,5 +1,5 @@
 #!/bin/bash
-# Buduje ClaudeUsageBar.app (aplikacja w pasku menu, bez ikony w Docku).
+# Builds ClaudeUsageBar.app (menu bar app, no Dock icon).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 swift build -c release --arch arm64 --arch x86_64
@@ -21,4 +21,4 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 </dict></plist>
 PLIST
 codesign --force --sign - "$APP"
-echo "Gotowe: $APP"
+echo "Done: $APP"

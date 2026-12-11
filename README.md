@@ -1,42 +1,42 @@
 # ClaudeUsageBar
 
-Minimalna aplikacja macOS (SwiftUI, `MenuBarExtra`), która pokazuje w pasku menu zużycie limitów Claude (sesja 5 h i tydzień). Bez zależności zewnętrznych.
+A minimal macOS menu bar app (SwiftUI, `MenuBarExtra`) that shows your Claude usage limits (5-hour session and weekly). No external dependencies.
 
-## Wymagania
+## Requirements
 
-- macOS 13 lub nowszy (Intel i Apple Silicon),
-- zainstalowany i zalogowany Claude Code (konto z subskrypcją Pro/Max/Team).
+- macOS 13 or later (Intel and Apple Silicon),
+- Claude Code installed and logged in (Pro/Max/Team subscription account).
 
-## Instalacja
+## Installation
 
-### Gotowa aplikacja
+### Prebuilt app
 
-1. Pobierz `ClaudeUsageBar.zip` z zakładki Releases i rozpakuj.
-2. Przenieś `ClaudeUsageBar.app` do `/Applications`.
-3. Aplikacja jest podpisana tylko ad hoc, więc Gatekeeper ją zablokuje. Zdejmij kwarantannę:
+1. Download `ClaudeUsageBar.zip` from the Releases page and unzip it.
+2. Move `ClaudeUsageBar.app` to `/Applications`.
+3. The app is only ad-hoc signed, so Gatekeeper will block it. Remove the quarantine flag:
    ```bash
    xattr -dr com.apple.quarantine /Applications/ClaudeUsageBar.app
    ```
-   albo kliknij aplikację prawym przyciskiem i wybierz „Otwórz”.
-4. Przy pierwszym uruchomieniu macOS zapyta o dostęp do Keychaina (wpis `Claude Code-credentials`). Wybierz „Zawsze zezwalaj”.
+   or right-click the app and choose "Open".
+4. On first launch macOS asks for access to the Keychain item `Claude Code-credentials`. Choose "Always Allow".
 
-### Ze źródeł
+### From source
 
-Wymaga Xcode lub Command Line Tools (Swift 5.9+).
+Requires Xcode or Command Line Tools (Swift 5.9+).
 
 ```bash
-./Scripts/build-app.sh      # build uniwersalny (arm64 + x86_64) -> build/ClaudeUsageBar.app
-./Scripts/package.sh        # dodatkowo build/ClaudeUsageBar.zip
+./Scripts/build-app.sh      # universal build (arm64 + x86_64) -> build/ClaudeUsageBar.app
+./Scripts/package.sh        # also creates build/ClaudeUsageBar.zip
 open build/ClaudeUsageBar.app
 ```
 
-## Jak działa
+## How it works
 
-Token OAuth Claude Code jest odczytywany z Keychaina (wpis `Claude Code-credentials`) przy każdym odświeżeniu (co 2 min), więc po zmianie konta aplikacja pokazuje dane nowego konta. Dane pochodzą z nieudokumentowanego endpointu `api.anthropic.com/api/oauth/usage`. Aplikacja czyta tylko ten jeden wpis i wysyła token wyłącznie do `api.anthropic.com`.
+The Claude Code OAuth token is read from the Keychain (item `Claude Code-credentials`) on every refresh (every 2 minutes), so after switching accounts the app shows the new account's data. Data comes from the undocumented endpoint `api.anthropic.com/api/oauth/usage`. The app reads only that single Keychain item and sends the token only to `api.anthropic.com`.
 
-## Ograniczenia
+## Limitations
 
-- Endpoint jest nieudokumentowany i może się zmienić bez zapowiedzi.
-- Wygasły token (błąd 401): uruchom Claude Code, który go odświeży. Aplikacja sama tokenu nie odświeża.
-- Nie działa przy uwierzytelnianiu kluczem API, Bedrockiem ani Vertex AI (brak limitów subskrypcji).
-- Pokazuje tylko aktualnie zalogowane konto.
+- The endpoint is undocumented and may change without notice.
+- Expired token (HTTP 401): run Claude Code, which refreshes it. The app does not refresh the token itself.
+- Does not work with API key, Bedrock or Vertex AI authentication (no subscription limits).
+- Shows only the currently logged-in account.

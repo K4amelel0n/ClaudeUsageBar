@@ -1,6 +1,6 @@
 import AppKit
 
-/// The SF Symbols the user can pick for the menu bar icon.
+/// Quick picks for the menu bar icon; any other SF Symbol can be chosen in the symbol picker window.
 enum MenuBarIcon {
     static let defaultSymbol = "gauge.medium"
 
@@ -9,9 +9,9 @@ enum MenuBarIcon {
         "hourglass", "sparkle", "brain", "bolt.fill", "flame.fill", "cpu",
     ]
 
-    /// The stored symbol if it is one of the options and exists on this macOS, otherwise the default.
+    /// The stored symbol if it exists on this macOS, otherwise the default.
     static func resolved(_ name: String?) -> String {
-        guard let name, options.contains(name),
+        guard let name, !name.isEmpty,
               NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
         else { return defaultSymbol }
         return name

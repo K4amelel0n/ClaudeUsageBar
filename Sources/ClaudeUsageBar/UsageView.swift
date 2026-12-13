@@ -2,6 +2,7 @@ import SwiftUI
 
 struct UsageView: View {
     @ObservedObject var service: UsageService
+    var onMoreIcons: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -34,7 +35,7 @@ struct UsageView: View {
             .pickerStyle(.menu)
             .font(.caption)
 
-            IconPicker(selection: $service.menuBarIcon)
+            IconPicker(selection: $service.menuBarIcon, onMore: onMoreIcons)
 
             HStack {
                 if let updated = service.lastUpdated {
@@ -53,12 +54,17 @@ struct UsageView: View {
 
 private struct IconPicker: View {
     @Binding var selection: String
+    let onMore: () -> Void
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Menu bar icon").font(.caption).foregroundStyle(.secondary)
+            HStack {
+                Text("Menu bar icon").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                Button("More…", action: onMore).font(.caption)
+            }
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(MenuBarIcon.options, id: \.self) { symbol in
                     Button { selection = symbol } label: {

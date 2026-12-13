@@ -8,6 +8,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     private let service: UsageService
     private let statusItem: NSStatusItem
     private let popover = NSPopover()
+    private let symbolPicker: SymbolPickerWindowController
     private var cancellables = Set<AnyCancellable>()
 
     /// Opened by a click: stays open until the user clicks elsewhere.
@@ -22,6 +23,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     init(service: UsageService) {
         self.service = service
+        symbolPicker = SymbolPickerWindowController(service: service)
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
         super.init()
 
@@ -29,7 +31,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         popover.animates = true
         popover.delegate = self
         popover.contentViewController = NSHostingController(
-            rootView: UsageView(service: service)
+            rootView: UsageView(service: service, onMoreIcons: { [weak self] in self?.showSymbolPicker() })
                 .onHover { [weak self] inside in self?.popoverHoverChanged(inside) }
         )
 
@@ -140,6 +142,11 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         if !popover.isShown {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
+    }
+
+    private func showSymbolPicker() {
+        popover.performClose(nil)
+        symbolPicker.show()
     }
 
     nonisolated func popoverDidClose(_ notification: Notification) {

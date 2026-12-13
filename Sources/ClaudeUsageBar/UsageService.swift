@@ -101,7 +101,7 @@ final class UsageService: ObservableObject {
         }
     }
 
-    /// Lenient parsing: every key whose object contains `utilization` is treated as a limit window.
+    /// Only known limit windows (keys in `titles`) are shown; internal or code-named keys the API may add are ignored.
     nonisolated static func parse(_ data: Data) throws -> [UsageWindow] {
         guard let root = try JSONSerialization.jsonObject(with: data) as? [String: Any] else {
             throw ServiceError.unexpectedFormat
@@ -112,7 +112,8 @@ final class UsageService: ObservableObject {
 
         var result: [UsageWindow] = []
         for (key, value) in root {
-            guard let dict = value as? [String: Any],
+            guard let title = titles[key],
+                  let dict = value as? [String: Any],
                   let util = (dict["utilization"] as? NSNumber)?.doubleValue else { continue }
             var reset: Date?
             if let s = dict["resets_at"] as? String {
@@ -120,7 +121,7 @@ final class UsageService: ObservableObject {
             }
             result.append(UsageWindow(
                 id: key,
-                title: titles[key] ?? key.replacingOccurrences(of: "_", with: " "),
+                title: title,
                 utilization: util,
                 resetsAt: reset))
         }

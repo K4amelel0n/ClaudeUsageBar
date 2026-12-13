@@ -34,6 +34,8 @@ struct UsageView: View {
             .pickerStyle(.menu)
             .font(.caption)
 
+            IconPicker(selection: $service.menuBarIcon)
+
             HStack {
                 if let updated = service.lastUpdated {
                     Text("Updated: \(updated.formatted(date: .omitted, time: .shortened))")
@@ -46,6 +48,39 @@ struct UsageView: View {
         }
         .padding(14)
         .frame(width: 280)
+    }
+}
+
+private struct IconPicker: View {
+    @Binding var selection: String
+
+    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Menu bar icon").font(.caption).foregroundStyle(.secondary)
+            LazyVGrid(columns: columns, spacing: 4) {
+                ForEach(MenuBarIcon.options, id: \.self) { symbol in
+                    Button { selection = symbol } label: {
+                        Image(systemName: symbol)
+                            .frame(maxWidth: .infinity, minHeight: 26)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(symbol == selection ? Color.accentColor.opacity(0.25) : Color.clear)
+                            )
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .stroke(symbol == selection ? Color.accentColor : Color.clear, lineWidth: 1)
+                            )
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .help(symbol)
+                    .accessibilityLabel(symbol)
+                    .accessibilityAddTraits(symbol == selection ? .isSelected : [])
+                }
+            }
+        }
     }
 }
 

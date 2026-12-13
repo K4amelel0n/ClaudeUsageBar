@@ -54,14 +54,15 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     private func updateIcon() {
         guard let button = statusItem.button else { return }
+        let symbol = MenuBarIcon.resolved(service.menuBarIcon)
         let image: NSImage?
         if service.isNearLimit {
             let config = NSImage.SymbolConfiguration(paletteColors: [.systemRed])
-            image = NSImage(systemSymbolName: "gauge.high", accessibilityDescription: "Claude usage near limit")?
+            image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Claude usage near limit")?
                 .withSymbolConfiguration(config)
             image?.isTemplate = false
         } else {
-            image = NSImage(systemSymbolName: "gauge.medium", accessibilityDescription: "Claude usage")
+            image = NSImage(systemSymbolName: symbol, accessibilityDescription: "Claude usage")
             image?.isTemplate = true
         }
         button.image = image

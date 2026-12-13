@@ -31,8 +31,8 @@ struct SymbolPickerView: View {
             Divider()
 
             HStack(spacing: 8) {
-                Image(systemName: MenuBarIcon.resolved(service.menuBarIcon))
-                Text(service.menuBarIcon).font(.callout).textSelection(.enabled)
+                MenuBarIconImage(name: service.menuBarIcon)
+                Text(MenuBarIcon.displayName(service.menuBarIcon)).font(.callout).textSelection(.enabled)
                 Spacer()
                 Button("Reset") { service.menuBarIcon = MenuBarIcon.defaultSymbol }
                 Button("Done", action: onDone).keyboardShortcut(.defaultAction)

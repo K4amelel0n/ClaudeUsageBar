@@ -68,7 +68,7 @@ private struct IconPicker: View {
             LazyVGrid(columns: columns, spacing: 4) {
                 ForEach(MenuBarIcon.options, id: \.self) { symbol in
                     Button { selection = symbol } label: {
-                        Image(systemName: symbol)
+                        MenuBarIconImage(name: symbol)
                             .frame(maxWidth: .infinity, minHeight: 26)
                             .background(
                                 RoundedRectangle(cornerRadius: 6)
@@ -81,11 +81,25 @@ private struct IconPicker: View {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(.plain)
-                    .help(symbol)
-                    .accessibilityLabel(symbol)
+                    .help(MenuBarIcon.displayName(symbol))
+                    .accessibilityLabel(MenuBarIcon.displayName(symbol))
                     .accessibilityAddTraits(symbol == selection ? .isSelected : [])
                 }
             }
+        }
+    }
+}
+
+/// Preview of a menu bar icon setting; usage icons are drawn at `MenuBarIcon.previewPercent`.
+struct MenuBarIconImage: View {
+    let name: String
+
+    var body: some View {
+        if MenuBarIcon.isUsageIcon(name),
+           let image = MenuBarIcon.image(for: name, percent: MenuBarIcon.previewPercent) {
+            Image(nsImage: image).renderingMode(.template)
+        } else {
+            Image(systemName: MenuBarIcon.resolved(name))
         }
     }
 }

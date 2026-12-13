@@ -2,7 +2,6 @@ import SwiftUI
 
 struct UsageView: View {
     @ObservedObject var service: UsageService
-    var onMoreIcons: () -> Void = {}
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
@@ -35,8 +34,6 @@ struct UsageView: View {
             .pickerStyle(.menu)
             .font(.caption)
 
-            IconPicker(selection: $service.menuBarIcon, onMore: onMoreIcons)
-
             HStack {
                 if let updated = service.lastUpdated {
                     Text("Updated: \(updated.formatted(date: .omitted, time: .shortened))")
@@ -49,58 +46,6 @@ struct UsageView: View {
         }
         .padding(14)
         .frame(width: 280)
-    }
-}
-
-private struct IconPicker: View {
-    @Binding var selection: String
-    let onMore: () -> Void
-
-    private let columns = Array(repeating: GridItem(.flexible(), spacing: 4), count: 6)
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Text("Menu bar icon").font(.caption).foregroundStyle(.secondary)
-                Spacer()
-                Button("More…", action: onMore).font(.caption)
-            }
-            LazyVGrid(columns: columns, spacing: 4) {
-                ForEach(MenuBarIcon.options, id: \.self) { symbol in
-                    Button { selection = symbol } label: {
-                        MenuBarIconImage(name: symbol)
-                            .frame(maxWidth: .infinity, minHeight: 26)
-                            .background(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .fill(symbol == selection ? Color.accentColor.opacity(0.25) : Color.clear)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 6)
-                                    .stroke(symbol == selection ? Color.accentColor : Color.clear, lineWidth: 1)
-                            )
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .help(MenuBarIcon.displayName(symbol))
-                    .accessibilityLabel(MenuBarIcon.displayName(symbol))
-                    .accessibilityAddTraits(symbol == selection ? .isSelected : [])
-                }
-            }
-        }
-    }
-}
-
-/// Preview of a menu bar icon setting; usage icons are drawn at `MenuBarIcon.previewPercent`.
-struct MenuBarIconImage: View {
-    let name: String
-
-    var body: some View {
-        if MenuBarIcon.isUsageIcon(name),
-           let image = MenuBarIcon.image(for: name, percent: MenuBarIcon.previewPercent) {
-            Image(nsImage: image).renderingMode(.template)
-        } else {
-            Image(systemName: MenuBarIcon.resolved(name))
-        }
     }
 }
 

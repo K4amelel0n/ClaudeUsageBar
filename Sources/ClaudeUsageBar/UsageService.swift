@@ -24,12 +24,6 @@ final class UsageService: ObservableObject {
     }
     static let intervalOptions = [0, 1, 2, 5, 15, 30]
     nonisolated private static let intervalKey = "refreshIntervalMinutes"
-
-    /// SF Symbol shown in the menu bar, chosen in the popover.
-    @Published var menuBarIcon: String {
-        didSet { UserDefaults.standard.set(menuBarIcon, forKey: Self.iconKey) }
-    }
-    nonisolated private static let iconKey = "menuBarIcon"
     private static let defaultIntervalMinutes = 5
 
     /// Opening the popover does not hit the API again within this window.
@@ -51,7 +45,6 @@ final class UsageService: ObservableObject {
     init() {
         let stored = UserDefaults.standard.object(forKey: Self.intervalKey) as? Int
         refreshIntervalMinutes = stored ?? Self.defaultIntervalMinutes
-        menuBarIcon = MenuBarIcon.resolved(UserDefaults.standard.string(forKey: Self.iconKey))
         scheduleTimer()
         Task { await refresh() }
     }

@@ -8,7 +8,6 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
     private let service: UsageService
     private let statusItem: NSStatusItem
     private let popover = NSPopover()
-    private let symbolPicker: SymbolPickerWindowController
     private var cancellables = Set<AnyCancellable>()
 
     /// Opened by a click: stays open until the user clicks elsewhere.
@@ -23,15 +22,14 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     init(service: UsageService) {
         self.service = service
-        symbolPicker = SymbolPickerWindowController(service: service)
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
 
         popover.behavior = .transient
         popover.animates = true
         popover.delegate = self
         popover.contentViewController = NSHostingController(
-            rootView: UsageView(service: service, onMoreIcons: { [weak self] in self?.showSymbolPicker() })
+            rootView: UsageView(service: service)
                 .onHover { [weak self] inside in self?.popoverHoverChanged(inside) }
         )
 
@@ -54,18 +52,30 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     // MARK: Icon
 
+    /// Ring filled to the highest utilization, with the percentage next to it; both turn red near the limit.
     private func updateIcon() {
         guard let button = statusItem.button else { return }
-        let percent = service.maxUtilization ?? 0
-        let image = MenuBarIcon.image(
-            for: service.menuBarIcon,
-            percent: percent,
-            color: service.isNearLimit ? .systemRed : nil)
+        let percent = service.maxUtilization
+        let color: NSColor? = service.isNearLimit ? .systemRed : nil
+
+        let image = UsageIcon.ring(percent: percent ?? 0, color: color)
         var description = "Claude usage"
-        if let max = service.maxUtilization { description += " \(Int(max.rounded()))%" }
+        if let percent { description += " \(Int(percent.rounded()))%" }
         if service.isNearLimit { description += ", near limit" }
-        image?.accessibilityDescription = description
+        image.accessibilityDescription = description
         button.image = image
+        button.imagePosition = .imageLeading
+
+        // No data yet (first load or error): show only the ring.
+        let title = percent.map { "\(Int($0.rounded()))%" } ?? ""
+        let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        if let color, !title.isEmpty {
+            button.attributedTitle = NSAttributedString(
+                string: title, attributes: [.font: font, .foregroundColor: color])
+        } else {
+            button.font = font
+            button.title = title
+        }
     }
 
     // MARK: Click
@@ -140,11 +150,6 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
         if !popover.isShown {
             popover.show(relativeTo: button.bounds, of: button, preferredEdge: .minY)
         }
-    }
-
-    private func showSymbolPicker() {
-        popover.performClose(nil)
-        symbolPicker.show()
     }
 
     nonisolated func popoverDidClose(_ notification: Notification) {

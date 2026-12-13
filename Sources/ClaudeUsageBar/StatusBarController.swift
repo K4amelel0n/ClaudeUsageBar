@@ -22,7 +22,7 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     init(service: UsageService) {
         self.service = service
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
+        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         super.init()
 
         popover.behavior = .transient
@@ -52,19 +52,30 @@ final class StatusBarController: NSObject, NSPopoverDelegate {
 
     // MARK: Icon
 
+    /// Ring filled to the highest utilization, with the percentage next to it; both turn red near the limit.
     private func updateIcon() {
         guard let button = statusItem.button else { return }
-        let image: NSImage?
-        if service.isNearLimit {
-            let config = NSImage.SymbolConfiguration(paletteColors: [.systemRed])
-            image = NSImage(systemSymbolName: "gauge.high", accessibilityDescription: "Claude usage near limit")?
-                .withSymbolConfiguration(config)
-            image?.isTemplate = false
-        } else {
-            image = NSImage(systemSymbolName: "gauge.medium", accessibilityDescription: "Claude usage")
-            image?.isTemplate = true
-        }
+        let percent = service.maxUtilization
+        let color: NSColor? = service.isNearLimit ? .systemRed : nil
+
+        let image = UsageIcon.ring(percent: percent ?? 0, color: color)
+        var description = "Claude usage"
+        if let percent { description += " \(Int(percent.rounded()))%" }
+        if service.isNearLimit { description += ", near limit" }
+        image.accessibilityDescription = description
         button.image = image
+        button.imagePosition = .imageLeading
+
+        // No data yet (first load or error): show only the ring.
+        let title = percent.map { "\(Int($0.rounded()))%" } ?? ""
+        let font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        if let color, !title.isEmpty {
+            button.attributedTitle = NSAttributedString(
+                string: title, attributes: [.font: font, .foregroundColor: color])
+        } else {
+            button.font = font
+            button.title = title
+        }
     }
 
     // MARK: Click

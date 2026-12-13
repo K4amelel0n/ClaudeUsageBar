@@ -1,6 +1,6 @@
 # ClaudeUsageBar
 
-A minimal macOS menu bar app (SwiftUI + AppKit `NSStatusItem`) that shows your Claude usage limits (5-hour session and weekly). The menu bar shows only an icon; click it or hover over it to see the limits, which refreshes them. The icon turns red when any limit reaches 85%. You can pick the menu bar icon from a set of SF Symbols in the popover. No external dependencies.
+A minimal macOS menu bar app (SwiftUI + AppKit `NSStatusItem`) that shows your Claude usage limits (5-hour session and weekly). The menu bar shows only an icon; click it or hover over it to see the limits, which refreshes them. The icon turns red when any limit reaches 85%. You can pick the menu bar icon in the popover, or choose any SF Symbol available on your macOS under "More…" (the list is read from the system's internal CoreGlyphs bundle, so it may stop working on a future macOS; the quick picks keep working). No external dependencies.
 
 ## Requirements
 

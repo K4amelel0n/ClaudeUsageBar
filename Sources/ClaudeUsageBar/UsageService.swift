@@ -13,9 +13,26 @@ final class UsageService: ObservableObject {
     @Published private(set) var windows: [UsageWindow] = []
     @Published private(set) var errorMessage: String?
     @Published private(set) var lastUpdated: Date?
+    @Published private(set) var isLoading = false
+
+    /// Auto-refresh interval in minutes; 0 turns background refresh off.
+    @Published var refreshIntervalMinutes: Int {
+        didSet {
+            UserDefaults.standard.set(refreshIntervalMinutes, forKey: Self.intervalKey)
+            scheduleTimer()
+        }
+    }
+    static let intervalOptions = [0, 1, 2, 5, 15, 30]
+    nonisolated private static let intervalKey = "refreshIntervalMinutes"
+    private static let defaultIntervalMinutes = 5
+
+    /// Opening the popover does not hit the API again within this window.
+    private let minRefreshSpacing: TimeInterval = 30
+    /// Utilization (in %) at which the menu bar icon turns into a warning.
+    static let warningThreshold: Double = 85
 
     private var timer: Timer?
-    private let refreshInterval: TimeInterval = 120
+    private var lastAttempt: Date?
 
     nonisolated private static let titles: [String: String] = [
         "five_hour": "Session (5 h)",
@@ -26,23 +43,41 @@ final class UsageService: ObservableObject {
     nonisolated private static let order = ["five_hour", "seven_day", "seven_day_opus", "seven_day_sonnet"]
 
     init() {
+        let stored = UserDefaults.standard.object(forKey: Self.intervalKey) as? Int
+        refreshIntervalMinutes = stored ?? Self.defaultIntervalMinutes
+        scheduleTimer()
         Task { await refresh() }
-        timer = Timer.scheduledTimer(withTimeInterval: refreshInterval, repeats: true) { [weak self] _ in
+    }
+
+    var maxUtilization: Double? {
+        windows.map(\.utilization).max()
+    }
+
+    var isNearLimit: Bool {
+        (maxUtilization ?? 0) >= Self.warningThreshold
+    }
+
+    private func scheduleTimer() {
+        timer?.invalidate()
+        timer = nil
+        guard refreshIntervalMinutes > 0 else { return }
+        timer = Timer.scheduledTimer(withTimeInterval: TimeInterval(refreshIntervalMinutes * 60), repeats: true) { [weak self] _ in
             Task { @MainActor in await self?.refresh() }
         }
     }
 
-    var menuBarTitle: String {
-        if errorMessage != nil && windows.isEmpty { return "Claude –" }
-        let five = windows.first { $0.id == "five_hour" }
-        let week = windows.first { $0.id == "seven_day" }
-        var parts: [String] = []
-        if let five { parts.append("5h \(Int(five.utilization.rounded()))%") }
-        if let week { parts.append("7d \(Int(week.utilization.rounded()))%") }
-        return parts.isEmpty ? "Claude …" : parts.joined(separator: " · ")
+    /// Refresh triggered by showing the popover: throttled so repeated hovering does not spam the API.
+    func refreshIfNeeded() {
+        if isLoading { return }
+        if let lastAttempt, Date().timeIntervalSince(lastAttempt) < minRefreshSpacing { return }
+        Task { await refresh() }
     }
 
     func refresh() async {
+        if isLoading { return }
+        isLoading = true
+        lastAttempt = Date()
+        defer { isLoading = false }
         do {
             // The token is read on every refresh, so an account switch is picked up immediately.
             let token = try Keychain.readAccessToken()

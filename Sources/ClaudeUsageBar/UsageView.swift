@@ -5,7 +5,13 @@ struct UsageView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Claude usage").font(.headline)
+            HStack {
+                Text("Claude usage").font(.headline)
+                Spacer()
+                if service.isLoading && !service.windows.isEmpty {
+                    ProgressView().controlSize(.small)
+                }
+            }
 
             if service.windows.isEmpty && service.errorMessage == nil {
                 ProgressView().frame(maxWidth: .infinity)
@@ -20,6 +26,14 @@ struct UsageView: View {
             }
 
             Divider()
+            Picker("Auto-refresh", selection: $service.refreshIntervalMinutes) {
+                ForEach(UsageService.intervalOptions, id: \.self) { minutes in
+                    Text(minutes == 0 ? "Off" : "Every \(minutes) min").tag(minutes)
+                }
+            }
+            .pickerStyle(.menu)
+            .font(.caption)
+
             HStack {
                 if let updated = service.lastUpdated {
                     Text("Updated: \(updated.formatted(date: .omitted, time: .shortened))")

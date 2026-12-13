@@ -1,6 +1,6 @@
 # ClaudeUsageBar
 
-A minimal macOS menu bar app (SwiftUI, `MenuBarExtra`) that shows your Claude usage limits (5-hour session and weekly). No external dependencies.
+A minimal macOS menu bar app (SwiftUI + AppKit `NSStatusItem`) that shows your Claude usage limits (5-hour session and weekly). The menu bar shows only an icon; click it or hover over it to see the limits, which refreshes them. The icon turns red when any limit reaches 85%. No external dependencies.
 
 ## Requirements
 
@@ -32,7 +32,7 @@ open build/ClaudeUsageBar.app
 
 ## How it works
 
-The Claude Code OAuth token is read from the Keychain (item `Claude Code-credentials`) on every refresh (every 2 minutes), so after switching accounts the app shows the new account's data. Data comes from the undocumented endpoint `api.anthropic.com/api/oauth/usage`. The app reads only that single Keychain item and sends the token only to `api.anthropic.com`.
+The Claude Code OAuth token is read from the Keychain (item `Claude Code-credentials`) on every refresh (when the popover opens, at most once every 30 seconds, plus a background refresh at the interval chosen in the popover: off or 1–30 minutes, 5 by default), so after switching accounts the app shows the new account's data. Data comes from the undocumented endpoint `api.anthropic.com/api/oauth/usage`. The app reads only that single Keychain item and sends the token only to `api.anthropic.com`.
 
 ## Limitations
 

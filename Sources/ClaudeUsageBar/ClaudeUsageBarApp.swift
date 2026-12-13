@@ -2,14 +2,22 @@ import SwiftUI
 
 @main
 struct ClaudeUsageBarApp: App {
-    @StateObject private var service = UsageService()
+    @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra {
-            UsageView(service: service)
-        } label: {
-            Text(service.menuBarTitle)
-        }
-        .menuBarExtraStyle(.window)
+        // The UI lives in an NSStatusItem (see StatusBarController); SwiftUI needs at least one scene.
+        Settings { EmptyView() }
+    }
+}
+
+@MainActor
+final class AppDelegate: NSObject, NSApplicationDelegate {
+    private var service: UsageService?
+    private var statusBar: StatusBarController?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        let service = UsageService()
+        self.service = service
+        statusBar = StatusBarController(service: service)
     }
 }
